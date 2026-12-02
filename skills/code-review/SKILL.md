@@ -10,6 +10,7 @@ description: Use when reviewing a pull request or local diff, auditing code for 
 ## 场景路由
 
 - 完整语义审查清单、6 问代码减脂法与「事故→防御模式→门禁」飞轮 → [01-semantic-review-and-simplification.md](references/01-semantic-review-and-simplification.md)
+- **写与审物理分离**（独立只读 Subagent 审查流程 + `defensive-patterns/core.md` 编号规则读写闭环）→ [02-independent-review-and-defensive-loop.md](references/02-independent-review-and-defensive-loop.md)
 - 如本次 diff 包含大量文档/注释写作质量审计 → 联动 `anti-slop-writing`
 
 ## 5 条常驻铁律

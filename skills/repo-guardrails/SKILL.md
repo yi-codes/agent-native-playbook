@@ -14,6 +14,7 @@ description: Use when initializing a new Agent-Native repository from scratch (g
 | **从 0 初始化一个新项目**（Day 0 → Day 7 → Day 30 分阶段清单） | [01-greenfield-init.md](references/01-greenfield-init.md) | [AGENTS.template.md](templates/AGENTS.template.md) |
 | **把一个已有老项目改造成 Agent Native**（零侵入体检 → 棘轮止血 → 逐项加护栏） | [02-brownfield-migration.md](references/02-brownfield-migration.md) | [ratchet-check.py](templates/ratchet-check.py) |
 | **设计分层 `AGENTS.md`、文档代码强同步、本地 Hooks 与发布验收** | [03-doc-sync-and-guardrails.md](references/03-doc-sync-and-guardrails.md) | — |
+| **Multi-Repo Workspace / 单仓最小硬底座巡检与落地**（不复制通用 Skill，只落 3 样硬底座） | [04-multi-repo-bootstrap-and-audit.md](references/04-multi-repo-bootstrap-and-audit.md) | [check-workspace.mjs](templates/check-workspace.mjs) / [check-workspace.test.mjs](templates/check-workspace.test.mjs) / [cr-commit-template.md](templates/cr-commit-template.md) / [defensive-patterns-readme.md](templates/defensive-patterns-readme.md) |
 
 ## 5 条常驻铁律
 
