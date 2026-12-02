@@ -4,11 +4,40 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILLS_SRC="${REPO_DIR}/skills"
 
-# 默认探测常见的 Agent 技能目录；也支持通过参数传入自定义目标目录
+# 旧版 4-skill 名称列表（用于自动清理指向本仓库的旧软链）
+LEGACY_SKILLS=(
+  "parallel-dev-verify"
+  "code-review-anti-slop"
+  "repo-guardrails-docs"
+  "agent-system-design"
+)
+
+ONLY_SKILLS=()
 TARGETS=()
-if [[ $# -gt 0 ]]; then
-  TARGETS=("$@")
-else
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --only)
+      [[ $# -ge 2 ]] || { echo "参数错误：--only 需要指定 skill 名称" >&2; exit 1; }
+      ONLY_SKILLS+=("$2")
+      shift 2
+      ;;
+    -h|--help)
+      echo "用法: ./install.sh [--only <skill-name>]... [target-dir]..."
+      echo "示例:"
+      echo "  ./install.sh                                      # 自动安装全部 skill 到本机已检测的 Agent 目录"
+      echo "  ./install.sh --only anti-slop-writing --only code-review"
+      echo "  ./install.sh ~/.gemini/config/skills              # 指定安装目录"
+      exit 0
+      ;;
+    *)
+      TARGETS+=("$1")
+      shift
+      ;;
+  esac
+done
+
+if [[ ${#TARGETS[@]} -eq 0 ]]; then
   for candidate in \
     "${HOME}/.gemini/config/skills" \
     "${HOME}/.codex/skills" \
@@ -26,12 +55,37 @@ if [[ ${#TARGETS[@]} -eq 0 ]]; then
   exit 1
 fi
 
+should_install() {
+  local name="$1"
+  if [[ ${#ONLY_SKILLS[@]} -eq 0 ]]; then
+    return 0
+  fi
+  for wanted in "${ONLY_SKILLS[@]}"; do
+    [[ "${wanted}" == "${name}" ]] && return 0
+  done
+  return 1
+}
+
 for target in "${TARGETS[@]}"; do
   mkdir -p "${target}"
   echo "==> 安装到: ${target}"
+
+  # 自动清理指向本仓库的旧版 4-skill 软链，避免残留失效链接
+  for legacy in "${LEGACY_SKILLS[@]}"; do
+    legacy_path="${target}/${legacy}"
+    if [[ -L "${legacy_path}" ]]; then
+      dest="$(readlink "${legacy_path}")"
+      if [[ "${dest}" == "${REPO_DIR}/"* ]]; then
+        rm "${legacy_path}"
+        echo "  [清理旧软链] ${legacy}"
+      fi
+    fi
+  done
+
   for skill_dir in "${SKILLS_SRC}"/*; do
     [[ -d "${skill_dir}" ]] || continue
     skill_name="$(basename "${skill_dir}")"
+    should_install "${skill_name}" || continue
     link_path="${target}/${skill_name}"
 
     if [[ -L "${link_path}" ]]; then

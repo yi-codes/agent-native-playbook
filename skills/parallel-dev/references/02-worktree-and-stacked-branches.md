@@ -25,7 +25,7 @@ git branch -d feat/task-a
 
 **关键细节**：
 - 同一份 `.git` 底层对象库被所有 worktree 共享，建新 worktree 几乎秒开、不重复占磁盘；
-- **每个 worktree 必须有独立的运行端口/临时目录**（见 `04-parallel-test-isolation.md`），否则两个分支同时起服务还是会撞端口。
+- **每个 worktree 必须有独立的运行端口/临时目录**（见 `smart-verify` 技能的 `02-parallel-test-isolation.md`），否则两个分支同时起服务还是会撞端口。
 
 ---
 
@@ -72,6 +72,6 @@ git push --force-with-lease
    git rebase --update-refs origin/main
    ```
 3. **改写后必做二次校验**：
-   - Rebase 会改变 commit OID，必须重新检查受影响层的最小验证集（见 `03-change-scope-and-verification.md`），**不要直接盲合**。
+   - Rebase 会改变 commit OID，必须重新检查受影响层的最小验证集（见 `smart-verify` 技能），**不要直接盲合**。
    - 合入顺序永远**自底向上**（先合 A，再把 B 的 base 切到 `main` 并验证，再合 B）。
    - 删除已合并的底层分支前，先确认**没有其他未合并的 PR/分支还以它为 base**。
